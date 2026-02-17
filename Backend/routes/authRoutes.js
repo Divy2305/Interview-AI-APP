@@ -6,34 +6,39 @@ import { login , logout } from "../controllers/authController.js";
 
 const router = express.Router();
 
-
 router.post("/signup", async (req, res) => {
   try {
     const { name, email, password } = req.body;
 
-    if (!name || !email || !password)
+    if (!name || !email || !password) {
       return res.status(400).json({ message: "Missing fields" });
+    }
 
+    // check existing email
     const [existing] = await db.execute(
-      "SELECT id FROM users WHERE email = ?",
+      "SELECT UserID FROM users WHERE email = ?",
       [email]
     );
 
-    if (existing.length > 0)
+    if (existing.length > 0) {
       return res.status(400).json({ message: "Email already registered" });
+    }
 
+    // insert new user
     await db.execute(
       "INSERT INTO users (name, email, password) VALUES (?, ?, ?)",
       [name, email, password]
     );
 
-    res.json({ message: "Signup successful" });
+    res.status(201).json({ message: "Signup successful" });
 
   } catch (err) {
-    console.error(err);
+    console.error("SIGNUP DB ERROR 👉", err);   // prints REAL DB error
     res.status(500).json({ message: "Database error" });
   }
 });
+
+
 router.get("/me", async (req, res) => {
   try {
 

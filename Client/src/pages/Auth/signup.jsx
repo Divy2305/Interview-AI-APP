@@ -10,6 +10,9 @@ import { useNavigate } from "react-router-dom";
 
 
 export default function Signup() {
+
+  const navigate = useNavigate();
+
   const [show, setShow] = useState(false);
   const [show2, setShow2] = useState(false);
 
@@ -29,7 +32,7 @@ export default function Signup() {
     if (!name.trim()) return setError("Name is required");
     if (!isValidEmail(email)) return setError("Invalid email");
     if (!isValidPassword(pass)) return setError("Password must be at least 6 chars");
-    if (!match) return setError("Passwords do not match");
+    if (pass !== confirm) return setError("Passwords do not match");
 
     setError("");
     setLoading(true);
@@ -44,20 +47,22 @@ export default function Signup() {
         }
       );
 
+      // clear form
       setName("");
       setEmail("");
       setPass("");
       setConfirm("");
+
+      // redirect ONLY when signup success
+      navigate("/login");
+
     } catch (err) {
-      setError(err.response?.data?.message || "Signup failed , try with another email");
+      console.error("SIGNUP ERROR 👉", err.response?.data || err.message);
+      setError(err.response?.data?.message);
     }
-
-    setLoading(false);
-
-    if (error == "") {
-      window.location.href = "/login";
+    finally {
+      setLoading(false);
     }
-
   };
 
 
