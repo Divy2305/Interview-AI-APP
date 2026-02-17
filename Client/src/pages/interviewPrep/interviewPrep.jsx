@@ -74,7 +74,7 @@ export default function InterviewPrep() {
         "http://localhost:5000/api/session/load-more",
         { sessionId: sessionID },
         { withCredentials: true }
-      );
+      ); 
 
       setSession(res.data);
     } catch (err) {
